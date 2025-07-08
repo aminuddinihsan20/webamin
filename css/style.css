@@ -1,0 +1,315 @@
+:root {
+    --bg-color: #f8f9fa;
+    --text-color: #3e4a61;
+    --navbar-bg: #ffffff;
+    --card-bg: #ffffff;
+    --card-header-bg: #a7c7e7;
+    --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --modal-bg: #ffffff;
+    --modal-header-bg: #fdd5d5;
+    --primary-btn-bg: #a7c7e7;
+    --primary-btn-text: #3e4a61;
+    --primary-btn-hover: #9abedc;
+    --border-color: #dee2e6;
+    --form-input-bg: #ffffff;
+}
+
+:root.dark-mode {
+    --bg-color: #121212;
+    --text-color: #e0e0e0;
+    --navbar-bg: #1e1e1e;
+    --card-bg: #1e1e1e;
+    --card-header-bg: #1f2c3d;
+    --card-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    --modal-bg: #2a2a2e;
+    --modal-header-bg: #3e2e3e;
+    --primary-btn-bg: #1f2c3d;
+    --primary-btn-text: #e0e0e0;
+    --primary-btn-hover: #2a3b50;
+    --border-color: #444;
+    --form-input-bg: #2a2a2e;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: 'Poppins', sans-serif;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+/* Dark mode icon fix */
+.dark-mode .bi,
+.dark-mode .card-body .bi,
+.dark-mode .bi-tags-fill,
+.dark-mode .bi-collection-play-fill,
+.dark-mode .bi-star-fill {
+    color: #ddd !important;
+}
+
+.navbar {
+    background-color: var(--navbar-bg);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    transition: background-color 0.3s;
+}
+.navbar .navbar-brand {
+    color: var(--text-color) !important;
+}
+
+.card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--card-shadow);
+    border-radius: 12px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.3s, border-color 0.3s;
+    overflow: hidden;
+}
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+.dark-mode .card:hover {
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.card-header {
+    background-color: var(--card-header-bg);
+    color: var(--text-color);
+    font-weight: bold;
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color 0.3s, border-color 0.3s;
+}
+.card-header h6 {
+    color: var(--text-color);
+    transition: color 0.3s;
+}
+
+.card-body {
+    color: var(--text-color);
+}
+
+.modal-content {
+    background-color: var(--modal-bg);
+    border-radius: 15px;
+    border: 1px solid var(--border-color);
+}
+
+.modal-header {
+    background-color: var(--modal-header-bg);
+    color: var(--text-color);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.dark-mode .btn-close {
+    filter: invert(1);
+}
+.dark-mode .form-control,
+.dark-mode .form-select {
+    background-color: var(--form-input-bg);
+    color: var(--text-color);
+    border-color: var(--border-color);
+}
+.dark-mode .form-control::placeholder {
+    color: #888;
+}
+.dark-mode .form-control:focus,
+.dark-mode .form-select:focus {
+    background-color: var(--form-input-bg);
+    color: var(--text-color);
+    border-color: var(--primary-btn-hover);
+    box-shadow: 0 0 0 0.25rem rgba(31, 44, 61, 0.5);
+}
+
+.dark-mode .navbar {
+    background-color: var(--navbar-bg) !important;
+    border-bottom: 1px solid #333;
+}
+.dark-mode .navbar .navbar-brand,
+.dark-mode .navbar .nav-link,
+.dark-mode .navbar span,
+.dark-mode .navbar button {
+    color: #eee !important;
+}
+.dark-mode .navbar button.btn-outline-secondary {
+    border-color: #aaa;
+}
+.dark-mode .navbar button.btn-primary {
+    background-color: #333;
+    border-color: #444;
+}
+
+.btn-primary {
+    background-color: var(--primary-btn-bg);
+    border-color: var(--primary-btn-bg);
+    color: var(--primary-btn-text);
+    font-weight: 600;
+}
+.btn-primary:hover {
+    background-color: var(--primary-btn-hover);
+    border-color: var(--primary-btn-hover);
+}
+
+.status-badge {
+    font-size: 0.8rem;
+    padding: 0.4em 0.8em;
+    border-radius: 20px;
+}
+.status-Watching {
+    background-color: #c1e1c1;
+    color: #2e6b2e;
+}
+.status-Completed {
+    background-color: #a7c7e7;
+    color: #1e456b;
+}
+.status-On-Hold {
+    background-color: #fdfd96;
+    color: #6e6e2e;
+}
+.status-Dropped {
+    background-color: #fdd5d5;
+    color: #8b3a3a;
+}
+.status-Plan-to-Watch {
+    background-color: #e0e0e0;
+    color: #4f4f4f;
+}
+
+#loader-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--bg-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    transition: opacity 0.5s;
+}
+.loader {
+    border: 6px solid #f3f3f3;
+    border-top: 6px solid var(--primary-btn-bg);
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    animation: spin 1s linear infinite;
+}
+.dark-mode .loader {
+    border: 6px solid #444;
+    border-top-color: var(--primary-btn-bg);
+}
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+#theme-toggle {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1050;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+.text-truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Card Image Style */
+.card-img-top {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    display: block;
+}
+
+/* Search input enhancement */
+#searchInput {
+    border-radius: 10px;
+    padding-left: 1.5rem;
+}
+
+/* ======================= */
+/* RESPONSIVE - MOBILE FIRST */
+/* ======================= */
+@media (max-width: 767.98px) {
+    body {
+        padding: 1rem;
+    }
+
+    .navbar {
+        padding: 0.5rem 1rem;
+    }
+
+    .navbar .navbar-brand {
+        font-size: 1.2rem;
+    }
+
+    .navbar .btn,
+    .navbar button {
+        font-size: 0.85rem;
+        padding: 0.3rem 0.6rem;
+    }
+
+    #animeList .card {
+        margin-bottom: 1rem;
+    }
+
+    #searchInput {
+        font-size: 0.95rem;
+        padding: 0.6rem 1rem;
+    }
+
+    .card-body .btn {
+        font-size: 0.75rem;
+        padding: 0.3rem 0.6rem;
+    }
+
+    .status-badge {
+        font-size: 0.7rem;
+        padding: 0.3em 0.6em;
+    }
+
+    .modal-content {
+        margin: 1rem;
+    }
+
+    .modal-header h5 {
+        font-size: 1rem;
+    }
+
+    .modal-body label {
+        font-size: 0.9rem;
+    }
+
+    .form-control,
+    .form-select {
+        font-size: 0.95rem;
+        padding: 0.6rem 1rem;
+    }
+
+    .btn-primary {
+        font-size: 1rem;
+        padding: 0.6rem 1rem;
+    }
+
+    #theme-toggle {
+        bottom: 15px;
+        right: 15px;
+        width: 45px;
+        height: 45px;
+        font-size: 1rem;
+    }
+}
