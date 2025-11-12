@@ -30,10 +30,16 @@ $(document).ready(function () {
                         animeListHtml = `<div class="col-12 text-center"><p>Belum ada anime yang cocok.</p></div>`;
                     } else {
                         response.data.forEach(anime => {
+                            const imageUrl = anime.gambar || 'https://via.placeholder.com/300x400/6c757d/ffffff?text=No+Image';
+
                             animeListHtml += `
                                 <div class="col-md-6 col-lg-4">
                                     <div class="card h-100 shadow-sm">
-                                        <img src="${anime.gambar || 'assets/img/default-cover.jpg'}" class="card-img-top" style="height: 200px; object-fit: cover;" alt="${anime.judul}">
+                                        <img src="${imageUrl}"
+                                             class="card-img-top"
+                                             style="height: 200px; object-fit: cover;"
+                                             alt="${anime.judul}"
+                                             onerror="this.src='https://via.placeholder.com/300x400/6c757d/ffffff?text=No+Image'">
                                         <div class="card-header d-flex justify-content-between align-items-center">
                                             <h6 class="mb-0 text-truncate">${anime.judul}</h6>
                                             <span class="status-badge status-${anime.status.replace(' ', '-')}">${anime.status}</span>
@@ -78,6 +84,7 @@ $(document).ready(function () {
         $('#action').val('create');
         $('#animeId').val('');
     });
+
 
     $('#animeForm').on('submit', function (e) {
         e.preventDefault();
@@ -128,8 +135,16 @@ $(document).ready(function () {
                     $('#status').val(anime.status);
                     $('#episode_terakhir').val(anime.episode_terakhir);
                     $('#rating').val(anime.rating);
+
                     $('#animeModal').modal('show');
                 }
+            },
+            error: function(xhr, status, error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal',
+                    text: 'Gagal memuat data anime. Silakan coba lagi.'
+                });
             }
         });
     });

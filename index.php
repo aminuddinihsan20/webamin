@@ -41,13 +41,16 @@ if (!isset($_SESSION['user'])) {
     <nav class="navbar navbar-expand-lg sticky-top shadow-sm">
         <div class="container">
             <a class="navbar-brand fw-bold" href="#">🌸 Anime Tracker</a>
-            <div class="d-flex align-items-center gap-2">
-                <span class="text-muted me-2">Hi, <?php echo htmlspecialchars($_SESSION['user']); ?>!</span>
-                <button class="btn btn-outline-secondary" onclick="location.href='logout.php'">
-                    <i class="bi bi-box-arrow-right"></i> Logout
-                </button>
+            <div class="d-flex align-items-center gap-3 ms-auto">
                 <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#animeModal" id="btnTambahAnime">
                     <i class="bi bi-plus-circle-fill"></i> Tambah Anime
+                </button>
+                <button class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#aboutModal">
+                    <i class="bi bi-info-circle-fill"></i> About
+                </button>
+                <span class="text-muted border-start ps-3">Hi, <?php echo htmlspecialchars($_SESSION['user']); ?>!</span>
+                <button class="btn btn-outline-secondary" onclick="location.href='logout.php'">
+                    <i class="bi bi-box-arrow-right"></i> Logout
                 </button>
             </div>
         </div>
@@ -68,7 +71,7 @@ if (!isset($_SESSION['user'])) {
     </main>
 
     <div class="modal fade" id="animeModal" tabindex="-1" aria-labelledby="animeModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="animeModalLabel">Tambah Anime Baru</h5>
@@ -86,7 +89,8 @@ if (!isset($_SESSION['user'])) {
 
                         <div class="mb-3">
                             <label for="genre" class="form-label">Genre</label>
-                            <input type="text" class="form-control" id="genre" name="genre">
+                            <input type="text" class="form-control" id="genre" name="genre" placeholder="Contoh: Action, Adventure, Fantasy">
+                            <small class="text-muted">Pisahkan dengan koma jika lebih dari satu</small>
                         </div>
 
                         <div class="mb-3">
@@ -118,6 +122,99 @@ if (!isset($_SESSION['user'])) {
 
                         <button type="submit" class="btn btn-primary w-100">Simpan</button>
                     </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Modal -->
+    <div class="modal fade" id="aboutModal" tabindex="-1" aria-labelledby="aboutModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-gradient text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <h5 class="modal-title" id="aboutModalLabel">
+                        <i class="bi bi-info-circle-fill me-2"></i>About This App
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Header Info -->
+                    <div class="text-center mb-3">
+                        <i class="bi bi-code-slash" style="font-size: 3rem; color: #667eea;"></i>
+                        <h4 class="fw-bold mb-1 mt-2">Anime Tracker</h4>
+                        <p class="text-muted small mb-1">Personal Anime Management System</p>
+                        <span class="badge bg-primary">Version 2.0</span>
+                    </div>
+
+                    <hr class="my-3">
+
+                    <div class="row">
+                        <!-- Left Column -->
+                        <div class="col-md-6">
+                            <!-- Creator -->
+                            <div class="mb-3">
+                                <h6 class="fw-bold mb-2">
+                                    <i class="bi bi-person-circle text-primary me-2"></i>Created By
+                                </h6>
+                                <div class="card bg-light border-0">
+                                    <div class="card-body text-center py-3">
+                                        <i class="bi bi-award-fill text-warning" style="font-size: 2rem;"></i>
+                                        <h5 class="fw-bold mb-0 mt-2">INUO20</h5>
+                                        <p class="text-muted mb-0 small">Full Stack Developer</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tech Stack -->
+                            <div class="mb-3">
+                                <h6 class="fw-bold mb-2">
+                                    <i class="bi bi-tools text-info me-2"></i>Tech Stack
+                                </h6>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <span class="badge bg-primary">PHP</span>
+                                    <span class="badge bg-warning text-dark">MySQL</span>
+                                    <span class="badge bg-info">Bootstrap 5</span>
+                                    <span class="badge bg-success">jQuery</span>
+                                    <span class="badge bg-danger">AJAX</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column -->
+                        <div class="col-md-6">
+                            <!-- Features -->
+                            <div class="mb-3">
+                                <h6 class="fw-bold mb-2">
+                                    <i class="bi bi-star-fill text-warning me-2"></i>Features
+                                </h6>
+                                <ul class="list-unstyled small">
+                                    <li class="mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i>Multi-User Support</li>
+                                    <li class="mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i>Personal Anime List</li>
+                                    <li class="mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i>Image Upload</li>
+                                    <li class="mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i>Rating & Status</li>
+                                    <li class="mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i>Dark Mode</li>
+                                    <li class="mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i>Search & Filter</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Disclaimer -->
+                    <div class="alert alert-warning border-0 mb-0 mt-3" role="alert">
+                        <h6 class="alert-heading fw-bold mb-2 small">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>Disclaimer
+                        </h6>
+                        <p class="small mb-1">
+                            For <strong>educational purposes</strong> and personal use only. All anime content belongs to respective owners.
+                        </p>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="text-center mt-3">
+                        <p class="text-muted small mb-0">
+                            <i class="bi bi-heart-fill text-danger"></i> Made with passion • &copy; 2025 INUO20
+                        </p>
+                    </div>
                 </div>
             </div>
         </div>

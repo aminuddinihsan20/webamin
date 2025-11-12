@@ -1,7 +1,15 @@
 <?php
+session_start();
 require_once 'config.php';
 header('Content-Type: application/json');
 
+// Validasi user harus login
+if (!isset($_SESSION['user_id'])) {
+    echo json_encode(['success' => false, 'message' => 'Anda harus login terlebih dahulu.']);
+    exit;
+}
+
+$userId = $_SESSION['user_id'];
 $action = $_POST['action'] ?? $_GET['action'] ?? '';
 
 function uploadGambar($inputName = 'gambar') {
@@ -31,10 +39,10 @@ function uploadGambar($inputName = 'gambar') {
     return '';
 }
 
-function hapusGambarLama($id) {
+function hapusGambarLama($id, $userId) {
     global $conn;
-    $stmt = $conn->prepare("SELECT gambar FROM anime WHERE id = ?");
-    $stmt->bind_param("i", $id);
+    $stmt = $conn->prepare("SELECT gambar FROM anime WHERE id = ? AND user_id = ?");
+    $stmt->bind_param("ii", $id, $userId);
     $stmt->execute();
     $result = $stmt->get_result();
     $anime = $result->fetch_assoc();
@@ -62,18 +70,22 @@ switch ($action) {
             }
         }
 
-        $query = "SELECT * FROM anime";
+        // Filter berdasarkan user_id yang login
+        $query = "SELECT * FROM anime WHERE user_id = ?";
         if ($search !== '') {
-            $query .= " WHERE judul LIKE ?";
+            $query .= " AND judul LIKE ?";
             $query .= " ORDER BY $orderBy";
             $stmt = $conn->prepare($query);
             $like = "%" . $search . "%";
-            $stmt->bind_param("s", $like);
+            $stmt->bind_param("is", $userId, $like);
             $stmt->execute();
             $result = $stmt->get_result();
         } else {
             $query .= " ORDER BY $orderBy";
-            $result = $conn->query($query);
+            $stmt = $conn->prepare($query);
+            $stmt->bind_param("i", $userId);
+            $stmt->execute();
+            $result = $stmt->get_result();
         }
 
         $animeList = [];
@@ -86,14 +98,17 @@ switch ($action) {
 
     case 'create':
         $judul    = $_POST['judul'];
-        $genre    = $_POST['genre'];
+        $genre    = isset($_POST['genre']) ? $_POST['genre'] : '';
         $status   = $_POST['status'];
         $episode  = (int)$_POST['episode_terakhir'];
         $rating   = (float)$_POST['rating'];
-        $gambar   = uploadGambar();
 
-        $stmt = $conn->prepare("INSERT INTO anime (judul, genre, status, episode_terakhir, rating, gambar) VALUES (?, ?, ?, ?, ?, ?)");
-        $stmt->bind_param("sssids", $judul, $genre, $status, $episode, $rating, $gambar);
+        // Upload gambar manual
+        $gambar = uploadGambar();
+
+        // Insert dengan user_id dari session
+        $stmt = $conn->prepare("INSERT INTO anime (user_id, judul, genre, status, episode_terakhir, rating, gambar) VALUES (?, ?, ?, ?, ?, ?, ?)");
+        $stmt->bind_param("isssids", $userId, $judul, $genre, $status, $episode, $rating, $gambar);
 
         if ($stmt->execute()) {
             echo json_encode(['success' => true, 'message' => 'Anime berhasil ditambahkan!']);
@@ -104,30 +119,51 @@ switch ($action) {
 
     case 'get_by_id':
         $id = (int)$_GET['id'];
-        $stmt = $conn->prepare("SELECT * FROM anime WHERE id = ?");
-        $stmt->bind_param("i", $id);
+        // Pastikan hanya mengambil data milik user yang login
+        $stmt = $conn->prepare("SELECT * FROM anime WHERE id = ? AND user_id = ?");
+        $stmt->bind_param("ii", $id, $userId);
         $stmt->execute();
         $result = $stmt->get_result();
         $anime = $result->fetch_assoc();
-        echo json_encode(['success' => true, 'data' => $anime]);
+
+        if ($anime) {
+            echo json_encode(['success' => true, 'data' => $anime]);
+        } else {
+            echo json_encode(['success' => false, 'message' => 'Data tidak ditemukan atau Anda tidak memiliki akses.']);
+        }
         break;
 
     case 'update':
         $id       = (int)$_POST['id'];
         $judul    = $_POST['judul'];
-        $genre    = $_POST['genre'];
+        $genre    = isset($_POST['genre']) ? $_POST['genre'] : '';
         $status   = $_POST['status'];
         $episode  = (int)$_POST['episode_terakhir'];
         $rating   = (float)$_POST['rating'];
+
+        // Validasi kepemilikan data sebelum update
+        $checkStmt = $conn->prepare("SELECT id FROM anime WHERE id = ? AND user_id = ?");
+        $checkStmt->bind_param("ii", $id, $userId);
+        $checkStmt->execute();
+        $checkResult = $checkStmt->get_result();
+
+        if ($checkResult->num_rows === 0) {
+            echo json_encode(['success' => false, 'message' => 'Data tidak ditemukan atau Anda tidak memiliki akses untuk mengubah data ini.']);
+            break;
+        }
+
+        // Upload gambar baru (jika ada)
         $gambarBaru = uploadGambar();
 
         if ($gambarBaru !== '') {
-            hapusGambarLama($id);
-            $stmt = $conn->prepare("UPDATE anime SET judul=?, genre=?, status=?, episode_terakhir=?, rating=?, gambar=? WHERE id=?");
-            $stmt->bind_param("sssidsi", $judul, $genre, $status, $episode, $rating, $gambarBaru, $id);
+            // Hapus gambar lama
+            hapusGambarLama($id, $userId);
+
+            $stmt = $conn->prepare("UPDATE anime SET judul=?, genre=?, status=?, episode_terakhir=?, rating=?, gambar=? WHERE id=? AND user_id=?");
+            $stmt->bind_param("sssidsii", $judul, $genre, $status, $episode, $rating, $gambarBaru, $id, $userId);
         } else {
-            $stmt = $conn->prepare("UPDATE anime SET judul=?, genre=?, status=?, episode_terakhir=?, rating=? WHERE id=?");
-            $stmt->bind_param("sssidi", $judul, $genre, $status, $episode, $rating, $id);
+            $stmt = $conn->prepare("UPDATE anime SET judul=?, genre=?, status=?, episode_terakhir=?, rating=? WHERE id=? AND user_id=?");
+            $stmt->bind_param("sssidii", $judul, $genre, $status, $episode, $rating, $id, $userId);
         }
 
         if ($stmt->execute()) {
@@ -139,9 +175,21 @@ switch ($action) {
 
     case 'delete':
         $id = (int)$_POST['id'];
-        hapusGambarLama($id);
-        $stmt = $conn->prepare("DELETE FROM anime WHERE id = ?");
-        $stmt->bind_param("i", $id);
+
+        // Validasi kepemilikan data sebelum delete
+        $checkStmt = $conn->prepare("SELECT id FROM anime WHERE id = ? AND user_id = ?");
+        $checkStmt->bind_param("ii", $id, $userId);
+        $checkStmt->execute();
+        $checkResult = $checkStmt->get_result();
+
+        if ($checkResult->num_rows === 0) {
+            echo json_encode(['success' => false, 'message' => 'Data tidak ditemukan atau Anda tidak memiliki akses untuk menghapus data ini.']);
+            break;
+        }
+
+        hapusGambarLama($id, $userId);
+        $stmt = $conn->prepare("DELETE FROM anime WHERE id = ? AND user_id = ?");
+        $stmt->bind_param("ii", $id, $userId);
 
         if ($stmt->execute()) {
             echo json_encode(['success' => true, 'message' => 'Anime berhasil dihapus.']);
