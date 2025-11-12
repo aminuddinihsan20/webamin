@@ -30,7 +30,7 @@ if (isset($_SESSION['user_id'])) {
         }
 
         body {
-            background-color: #f7fbf2;
+            background-color: #CBDCEB;
             font-family: 'Poppins', sans-serif;
             display: flex;
             justify-content: center;
@@ -131,7 +131,18 @@ if (isset($_SESSION['user_id'])) {
                     <p class="text-muted mb-4">Join us and start tracking your favorite anime!</p>
 
                     <?php if(isset($_GET['error'])): ?>
-                        <div class="alert alert-danger p-2 text-center" role="alert"><?= htmlspecialchars($_GET['error']) ?></div>
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-circle-fill me-2"></i>
+                            <strong>Error!</strong> <?= htmlspecialchars($_GET['error']) ?>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    <?php endif; ?>
+                    <?php if(isset($_GET['success'])): ?>
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            <strong>Berhasil!</strong> <?= htmlspecialchars($_GET['success']) ?>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
                     <?php endif; ?>
 
                     <form action="auth.php" method="POST" id="registerForm">
@@ -163,6 +174,7 @@ if (isset($_SESSION['user_id'])) {
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         const registerForm = document.getElementById('registerForm');
         const passwordInput = document.getElementById('password');
@@ -173,7 +185,7 @@ if (isset($_SESSION['user_id'])) {
         registerForm.addEventListener('submit', function(event) {
             if (passwordInput.value !== confirmPasswordInput.value) {
                 // Hentikan pengiriman form
-                event.preventDefault(); 
+                event.preventDefault();
                 alert('Password dan Konfirmasi Password tidak cocok!');
                 confirmPasswordInput.focus();
             }
@@ -184,10 +196,10 @@ if (isset($_SESSION['user_id'])) {
             toggle.addEventListener('click', () => {
                 const targetId = toggle.getAttribute('data-target');
                 const targetInput = document.getElementById(targetId);
-                
+
                 const type = targetInput.getAttribute('type') === 'password' ? 'text' : 'password';
                 targetInput.setAttribute('type', type);
-                
+
                 toggle.classList.toggle('bi-eye-slash-fill');
                 toggle.classList.toggle('bi-eye-fill');
             });
