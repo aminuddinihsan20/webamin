@@ -179,6 +179,15 @@ if (isset($_SESSION['user_id'])) {
             passwordToggle.classList.toggle('bi-eye-slash-fill');
             passwordToggle.classList.toggle('bi-eye-fill');
         });
+
+        // Auto hide success alert setelah 5 detik
+        const successAlert = document.querySelector('.alert-success');
+        if (successAlert) {
+            setTimeout(() => {
+                const bsAlert = new bootstrap.Alert(successAlert);
+                bsAlert.close();
+            }, 5000); // 5000ms = 5 detik
+        }
     </script>
 </body>
 
